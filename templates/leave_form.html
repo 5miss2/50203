@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('leave_list') }}">请假申请</a></li>
+                <li class="breadcrumb-item active" aria-current="page">新增请假</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">
+            <i class="bi bi-plus-circle"></i> 新增请假申请
+        </h2>
+        <p class="text-muted">请填写以下信息进行请假申请</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">请假信息</h5>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('leave_new') }}">
+                    <div class="mb-3">
+                        <label class="form-label">请假类型 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="leave_type" required>
+                            <option value="" disabled selected>请选择请假类型</option>
+                            <option value="事假" {% if form_data.get('leave_type') == '事假' %}selected{% endif %}>事假</option>
+                            <option value="病假" {% if form_data.get('leave_type') == '病假' %}selected{% endif %}>病假</option>
+                            <option value="年假" {% if form_data.get('leave_type') == '年假' %}selected{% endif %}>年假</option>
+                            <option value="其他" {% if form_data.get('leave_type') == '其他' %}selected{% endif %}>其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">开始日期 <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="start_date" 
+                                       value="{{ form_data.get('start_date', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">结束日期 <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="end_date" 
+                                       value="{{ form_data.get('end_date', '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row" id="timeFields">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">开始时间 (可选，仅同一天有效)</label>
+                                <input type="time" class="form-control" name="start_time" 
+                                       value="{{ form_data.get('start_time', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">结束时间 (可选，仅同一天有效)</label>
+                                <input type="time" class="form-control" name="end_time" 
+                                       value="{{ form_data.get('end_time', '') }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">请假原因 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="reason" rows="3" required
+                                  placeholder="请详细描述请假原因...">{{ form_data.get('reason', '') }}</textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>说明：</strong><br>
+                        - 如果开始日期和结束日期相同，可以指定具体的时间段<br>
+                        - 请假需要先经过导师审批，再由管理员最终审批<br>
+                        - 工作时间：9:00 - 18:00，午休：12:00 - 13:30
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('leave_list') }}" class="btn btn-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 提交申请
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-0">
+            <i class="bi bi-moon-stars"></i> 加班审批
+        </h2>
+        <p class="text-muted">审批实习生的加班登记申请</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if overtimes %}
+        {% for item in overtimes %}
+        {% set ot = item.overtime %}
+        <div class="card mb-3 border">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <div>
+                    <strong><i class="bi bi-person"></i> {{ item.user_name }}</strong>
+                    <span class="ms-3">{{ ot.date }}</span>
+                </div>
+                <span class="status-badge status-{{ ot.status }}">
+                    {{ ot.status | replace('pending', '待审批') }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class="text-muted mb-1">加班时间</p>
+                        <p class="mb-0">{{ ot.start_time }} - {{ ot.end_time }}</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">时长</p>
+                        <p class="mb-0">{{ "%.2f"|format(ot.total_hours) }} 小时</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">预计补贴</p>
+                        <p class="mb-0 text-success">¥{{ "%.2f"|format(ot.allowance) }}</p>
+                    </div>
+                    <div class="col-md-5">
+                        <p class="text-muted mb-1">加班原因</p>
+                        <p class="mb-0">{{ ot.reason }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <form method="POST" action="{{ url_for('mentor_approve_overtime', ot_id=ot.id) }}" class="d-inline-flex gap-2">
+                    <input type="text" class="form-control" name="comment" placeholder="审批意见（可选）" style="max-width: 300px;">
+                    <button type="submit" name="action" value="approve" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> 批准
+                    </button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> 拒绝
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+            <p class="text-muted mt-3">暂无待审批的加班登记</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

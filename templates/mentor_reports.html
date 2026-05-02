@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-0">
+            <i class="bi bi-file-earmark-check"></i> 报表确认
+        </h2>
+        <p class="text-muted">确认实习生的月度报表</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if reports %}
+        {% for item in reports %}
+        {% set report = item.report %}
+        <div class="card mb-3 border">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <div>
+                    <strong><i class="bi bi-person"></i> {{ item.user_name }}</strong>
+                    <span class="ms-3">{{ report.year }}年{{ report.month }}月</span>
+                </div>
+                <span class="status-badge status-{{ report.status }}">
+                    {{ report.status | replace('draft', '草稿') }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">工作天数</p>
+                        <p class="mb-0">{{ report.total_work_days }} 天</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">总工时</p>
+                        <p class="mb-0">{{ "%.1f"|format(report.total_work_hours) }} 小时</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">加班时长</p>
+                        <p class="mb-0 text-warning">{{ "%.1f"|format(report.total_overtime_hours) }} 小时</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">请假时长</p>
+                        <p class="mb-0 text-info">{{ "%.1f"|format(report.total_leave_hours) }} 小时</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">异常天数</p>
+                        <p class="mb-0">
+                            {% if report.late_days > 0 %}
+                            <span class="text-warning">迟到{{ report.late_days }}天</span>
+                            {% endif %}
+                            {% if report.early_leave_days > 0 %}
+                            <span class="text-warning ms-2">早退{{ report.early_leave_days }}天</span>
+                            {% endif %}
+                            {% if report.late_days == 0 and report.early_leave_days == 0 %}
+                            <span class="text-success">无异常</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">总工资</p>
+                        <p class="mb-0 text-primary font-weight-bold">¥{{ "%.2f"|format(report.total_salary) }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <form method="POST" action="{{ url_for('mentor_confirm_report', report_id=report.id) }}" class="d-inline-flex gap-2">
+                    <button type="submit" name="action" value="confirm" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> 确认
+                    </button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> 拒绝
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+            <p class="text-muted mt-3">暂无待确认的月度报表</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

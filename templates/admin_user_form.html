@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin_users') }}">用户管理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">新增用户</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">
+            <i class="bi bi-person-plus"></i> 新增用户
+        </h2>
+        <p class="text-muted">请填写以下信息创建新用户</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">用户信息</h5>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('admin_user_new') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="username" 
+                                       value="{{ form_data.get('username', '') }}" required
+                                       placeholder="请输入登录用户名">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">密码 <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" name="password" 
+                                       value="{{ form_data.get('password', '') }}" required
+                                       placeholder="请输入登录密码">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" 
+                                       value="{{ form_data.get('name', '') }}" required
+                                       placeholder="请输入真实姓名">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">角色 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="role" required id="roleSelect">
+                                    <option value="" disabled selected>请选择角色</option>
+                                    <option value="intern" {% if form_data.get('role') == 'intern' %}selected{% endif %}>实习生</option>
+                                    <option value="mentor" {% if form_data.get('role') == 'mentor' %}selected{% endif %}>导师</option>
+                                    <option value="admin" {% if form_data.get('role') == 'admin' %}selected{% endif %}>管理员</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">部门</label>
+                        <input type="text" class="form-control" name="department" 
+                               value="{{ form_data.get('department', '') }}"
+                               placeholder="请输入所属部门（可选）">
+                    </div>
+                    
+                    <div id="internFields" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">分配导师</label>
+                                    <select class="form-select" name="mentor_id">
+                                        <option value="">请选择导师（可选）</option>
+                                        {% for mentor in mentors %}
+                                        <option value="{{ mentor.id }}">{{ mentor.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">时薪</label>
+                                    <input type="number" class="form-control" name="hourly_wage" 
+                                           value="{{ form_data.get('hourly_wage', 0) }}"
+                                           placeholder="请输入时薪（可选，默认0）" step="0.01" min="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 创建用户
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    function toggleInternFields() {
+        var role = $('#roleSelect').val();
+        if (role === 'intern') {
+            $('#internFields').show();
+        } else {
+            $('#internFields').hide();
+        }
+    }
+    
+    $('#roleSelect').on('change', toggleInternFields);
+    toggleInternFields();
+});
+</script>
+{% endblock %}

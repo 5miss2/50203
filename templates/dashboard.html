@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-0">
+            <i class="bi bi-house-door"></i> 首页
+        </h2>
+        <p class="text-muted">欢迎回来，{{ user.name }}</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> 今日考勤</h5>
+            </div>
+            <div class="card-body">
+                {% if today_attendance %}
+                <div class="row text-center">
+                    <div class="col-md-6">
+                        <div class="p-3">
+                            <p class="text-muted mb-1">签到时间</p>
+                            {% if today_attendance.check_in %}
+                            <h3 class="text-primary">{{ today_attendance.check_in.strftime('%H:%M') }}</h3>
+                            {% if today_attendance.is_late %}
+                            <span class="badge bg-warning">迟到</span>
+                            {% else %}
+                            <span class="badge bg-success">正常</span>
+                            {% endif %}
+                            {% else %}
+                            <h3 class="text-muted">--:--</h3>
+                            <span class="badge bg-secondary">未签到</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3">
+                            <p class="text-muted mb-1">签退时间</p>
+                            {% if today_attendance.check_out %}
+                            <h3 class="text-primary">{{ today_attendance.check_out.strftime('%H:%M') }}</h3>
+                            {% if today_attendance.is_early_leave %}
+                            <span class="badge bg-warning">早退</span>
+                            {% else %}
+                            <span class="badge bg-success">正常</span>
+                            {% endif %}
+                            {% else %}
+                            <h3 class="text-muted">--:--</h3>
+                            <span class="badge bg-secondary">未签退</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if today_attendance.work_hours > 0 %}
+                <div class="text-center mt-3 pt-3 border-top">
+                    <p class="text-muted mb-1">今日工时</p>
+                    <h2 class="text-primary">{{ "%.2f"|format(today_attendance.work_hours) }} 小时</h2>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-clock" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-3">今日暂无考勤记录</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <form method="POST" action="{{ url_for('checkin') }}" id="checkinForm">
+                            <button type="submit" class="btn btn-success w-100" 
+                                    {% if today_attendance and today_attendance.check_in %}disabled{% endif %}>
+                                <i class="bi bi-box-arrow-in-right"></i> 打卡签到
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm">
+                            <button type="submit" class="btn btn-danger w-100"
+                                    {% if not today_attendance or not today_attendance.check_in or today_attendance.check_out %}disabled{% endif %}>
+                                <i class="bi bi-box-arrow-in-left"></i> 打卡签退
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> 个人信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" width="30%">姓名</td>
+                        <td>{{ user.name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">用户名</td>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">角色</td>
+                        <td>
+                            {% if user.role == 'intern' %}
+                            <span class="badge bg-info">实习生</span>
+                            {% elif user.role == 'mentor' %}
+                            <span class="badge bg-warning">导师</span>
+                            {% elif user.role == 'admin' %}
+                            <span class="badge bg-primary">管理员</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">部门</td>
+                        <td>{{ user.department or '-' }}</td>
+                    </tr>
+                    {% if user.role == 'intern' %}
+                    <tr>
+                        <td class="text-muted">时薪</td>
+                        <td>¥{{ "%.2f"|format(user.hourly_wage) }} / 小时</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if session.get('role') == 'intern' %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> 快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('overtime_new') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-moon-stars" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">登记加班</p>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('leave_new') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-calendar-x" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">申请请假</p>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('attendance_history') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-clock-history" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">考勤记录</p>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('my_report') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-file-earmark-bar-graph" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">月度报表</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if session.get('role') == 'mentor' %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> 快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('mentor_pending_overtimes') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-moon-stars" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">加班审批</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('mentor_pending_leaves') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-calendar-x" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">请假审批</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('mentor_pending_reports') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-file-earmark-check" style="font-size: 1.5rem;"></i>
+                            <p class="mb-0 mt-2">报表确认</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#checkinForm, #checkoutForm').on('submit', function(e) {
+        e.preventDefault();
+        var form = $(this);
+        $.ajax({
+            url: form.attr('action'),
+            type: 'POST',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            success: function(response) {
+                if (response.success) {
+                    alert(response.message);
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
