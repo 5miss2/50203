@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="mb-0">
+            <i class="bi bi-clock-history"></i> 考勤记录
+        </h2>
+        <p class="text-muted">查看您的历史考勤记录</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <form method="GET" action="{{ url_for('attendance_history') }}" class="d-inline-flex gap-2">
+            <select class="form-select" name="year" style="width: auto;">
+                {% for y in range(2024, 2027) %}
+                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}年</option>
+                {% endfor %}
+            </select>
+            <select class="form-select" name="month" style="width: auto;">
+                {% for m in range(1, 13) %}
+                <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}月</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if attendances %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>日期</th>
+                        <th>签到时间</th>
+                        <th>签退时间</th>
+                        <th>工时(小时)</th>
+                        <th>签到状态</th>
+                        <th>签退状态</th>
+                        <th>考勤状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in attendances %}
+                    <tr>
+                        <td>{{ a.date }}</td>
+                        <td>
+                            {% if a.check_in %}
+                            {{ a.check_in.strftime('%H:%M:%S') }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if a.check_out %}
+                            {{ a.check_out.strftime('%H:%M:%S') }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if a.work_hours > 0 %}
+                            {{ "%.2f"|format(a.work_hours) }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if a.is_late %}
+                            <span class="badge bg-warning">迟到</span>
+                            {% elif a.check_in %}
+                            <span class="badge bg-success">正常</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if a.is_early_leave %}
+                            <span class="badge bg-warning">早退</span>
+                            {% elif a.check_out %}
+                            <span class="badge bg-success">正常</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if a.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ a.status | replace('pending', '进行中') | replace('in_progress', '进行中') | replace('completed', '已完成') }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-clock-history" style="font-size: 3rem; color: #ccc;"></i>
+            <p class="text-muted mt-3">该月份暂无考勤记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="mb-0">
+            <i class="bi bi-file-earmark-bar-graph"></i> 月度报表
+        </h2>
+        <p class="text-muted">查看和生成月度考勤报表</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <form method="GET" action="{{ url_for('my_report') }}" class="d-inline-flex gap-2">
+            <select class="form-select" name="year" style="width: auto;">
+                {% for y in range(2024, 2027) %}
+                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}年</option>
+                {% endfor %}
+            </select>
+            <select class="form-select" name="month" style="width: auto;">
+                {% for m in range(1, 13) %}
+                <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}月</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> 查询
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if stats %}
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">工作天数</h6>
+                <h2 class="text-primary">{{ stats.total_work_days }}</h2>
+                <small class="text-muted">天</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">总工时</h6>
+                <h2 class="text-primary">{{ "%.1f"|format(stats.total_work_hours) }}</h2>
+                <small class="text-muted">小时</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">加班时长</h6>
+                <h2 class="text-warning">{{ "%.1f"|format(stats.total_overtime_hours) }}</h2>
+                <small class="text-muted">小时</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">请假时长</h6>
+                <h2 class="text-info">{{ "%.1f"|format(stats.total_leave_hours) }}</h2>
+                <small class="text-muted">小时</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> 异常统计</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">迟到天数</td>
+                        <td class="text-end">
+                            <span class="badge {% if stats.late_days > 0 %}bg-warning{% else %}bg-success{% endif %}">
+                                {{ stats.late_days }} 天
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">早退天数</td>
+                        <td class="text-end">
+                            <span class="badge {% if stats.early_leave_days > 0 %}bg-warning{% else %}bg-success{% endif %}">
+                                {{ stats.early_leave_days }} 天
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-cash"></i> 薪资计算</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">基础工资</td>
+                        <td class="text-end">¥{{ "%.2f"|format(stats.base_salary) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">加班补贴</td>
+                        <td class="text-end text-success">+ ¥{{ "%.2f"|format(stats.total_allowance) }}</td>
+                    </tr>
+                    <tr class="table-light">
+                        <td><strong>总计</strong></td>
+                        <td class="text-end"><strong class="text-primary">¥{{ "%.2f"|format(stats.total_salary) }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if report %}
+<div class="card mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-file-earmark-check"></i> 报表状态</h5>
+        <span class="status-badge status-{{ report.status }}">
+            {{ report.status | replace('draft', '草稿') | replace('mentor_confirmed', '导师已确认') | replace('confirmed', '已确认') | replace('rejected', '已拒绝') }}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>导师确认：</strong>
+                    {% if report.mentor_confirmed %}
+                    <span class="badge bg-success">已确认</span>
+                    {% else %}
+                    <span class="badge bg-secondary">待确认</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>管理员确认：</strong>
+                    {% if report.admin_confirmed == True %}
+                    <span class="badge bg-success">已确认</span>
+                    {% elif report.admin_confirmed == False %}
+                    <span class="badge bg-danger">已拒绝</span>
+                    {% else %}
+                    <span class="badge bg-secondary">待确认</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body text-center">
+        <form method="POST" action="{{ url_for('generate_report') }}" class="d-inline">
+            <input type="hidden" name="year" value="{{ year }}">
+            <input type="hidden" name="month" value="{{ month }}">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-file-earmark-plus"></i> 生成{{ year }}年{{ month }}月报表
+            </button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-file-earmark-bar-graph" style="font-size: 3rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无统计数据</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

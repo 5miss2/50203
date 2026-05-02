@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-0">
+            <i class="bi bi-calendar-x"></i> 请假审批
+        </h2>
+        <p class="text-muted">审批实习生的请假申请</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if leaves %}
+        {% for item in leaves %}
+        {% set leave = item.leave %}
+        <div class="card mb-3 border">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <div>
+                    <strong><i class="bi bi-person"></i> {{ item.user_name }}</strong>
+                    <span class="ms-3 badge bg-info">{{ leave.leave_type }}</span>
+                </div>
+                <span class="status-badge status-{{ leave.status }}">
+                    {{ leave.status | replace('pending', '待审批') }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class="text-muted mb-1">开始日期</p>
+                        <p class="mb-0">{{ leave.start_date }}</p>
+                        {% if leave.start_time %}
+                        <small class="text-muted">{{ leave.start_time }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <p class="text-muted mb-1">结束日期</p>
+                        <p class="mb-0">{{ leave.end_date }}</p>
+                        {% if leave.end_time %}
+                        <small class="text-muted">{{ leave.end_time }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted mb-1">时长</p>
+                        <p class="mb-0">{{ "%.1f"|format(leave.total_hours) }} 小时</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="text-muted mb-1">请假原因</p>
+                        <p class="mb-0">{{ leave.reason }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <form method="POST" action="{{ url_for('mentor_approve_leave', leave_id=leave.id) }}" class="d-inline-flex gap-2">
+                    <input type="text" class="form-control" name="comment" placeholder="审批意见（可选）" style="max-width: 300px;">
+                    <button type="submit" name="action" value="approve" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> 批准
+                    </button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> 拒绝
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+            <p class="text-muted mt-3">暂无待审批的请假申请</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

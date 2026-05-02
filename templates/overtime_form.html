@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('overtime_list') }}">加班登记</a></li>
+                <li class="breadcrumb-item active" aria-current="page">新增加班</li>
+            </ol>
+        </nav>
+        <h2 class="mb-0">
+            <i class="bi bi-plus-circle"></i> 新增加班登记
+        </h2>
+        <p class="text-muted">请填写以下信息进行加班登记</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">加班信息</h5>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('overtime_new') }}">
+                    <div class="mb-3">
+                        <label class="form-label">加班日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" name="overtime_date" 
+                               value="{{ form_data.get('overtime_date', '') }}" required>
+                        <div class="form-text">只能登记最近30天内或未来7天内的加班</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">开始时间 <span class="text-danger">*</span></label>
+                                <input type="time" class="form-control" name="start_time" 
+                                       value="{{ form_data.get('start_time', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">结束时间 <span class="text-danger">*</span></label>
+                                <input type="time" class="form-control" name="end_time" 
+                                       value="{{ form_data.get('end_time', '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">加班原因 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="reason" rows="3" required
+                                  placeholder="请详细描述加班原因...">{{ form_data.get('reason', '') }}</textarea>
+                        <div class="form-text">至少需要2个字符</div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>说明：</strong><br>
+                        - 加班时长至少需要0.5小时<br>
+                        - 加班补贴标准：20元/小时<br>
+                        - 需要导师审批通过后方可生效
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('overtime_list') }}" class="btn btn-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 提交登记
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

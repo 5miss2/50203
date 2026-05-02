@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="mb-0">
+            <i class="bi bi-moon-stars"></i> 加班登记
+        </h2>
+        <p class="text-muted">查看和管理您的加班记录</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('overtime_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 新增加班登记
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if overtimes %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>加班日期</th>
+                        <th>时间</th>
+                        <th>时长(小时)</th>
+                        <th>预计补贴</th>
+                        <th>原因</th>
+                        <th>导师审批</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ot in overtimes %}
+                    <tr>
+                        <td>{{ ot.id }}</td>
+                        <td>{{ ot.date }}</td>
+                        <td>{{ ot.start_time }} - {{ ot.end_time }}</td>
+                        <td>{{ "%.2f"|format(ot.total_hours) }}</td>
+                        <td class="text-success font-weight-bold">¥{{ "%.2f"|format(ot.allowance) }}</td>
+                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;" title="{{ ot.reason }}">
+                            {{ ot.reason }}
+                        </td>
+                        <td>
+                            {% if ot.mentor_approved %}
+                            <span class="badge bg-success">已通过</span>
+                            {% else %}
+                            <span class="badge bg-secondary">待审批</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ ot.status }}">
+                                {{ ot.status | replace('pending', '待审批') | replace('approved', '已通过') | replace('rejected', '已拒绝') }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-x" style="font-size: 3rem; color: #ccc;"></i>
+            <p class="text-muted mt-3">暂无加班记录</p>
+            <a href="{{ url_for('overtime_new') }}" class="btn btn-primary mt-2">
+                <i class="bi bi-plus-circle"></i> 添加第一条加班记录
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
